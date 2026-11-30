@@ -11,3 +11,26 @@ updates:
       github-actions:
         patterns:
           - "*"
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    ignore:
+      # Provided by Tabby at runtime; versions must match the Tabby release we target
+      - dependency-name: "@angular/*"
+      - dependency-name: "@ng-bootstrap/*"
+      - dependency-name: "rxjs"
+      - dependency-name: "tabby-*"
+      # Angular 15 needs TypeScript < 5.0
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Stay on Node 20 typings
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      build-tooling:
+        patterns: ["webpack*", "ts-loader", "typescript", "@types/node"]
+      test-and-site-tooling:
+        patterns: ["vitest", "jsdom", "marked"]
