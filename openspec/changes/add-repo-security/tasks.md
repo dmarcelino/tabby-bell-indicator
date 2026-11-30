@@ -15,7 +15,7 @@
 
 ## 3. Integration
 
-- [ ] 3.1 Open the PR. Verify: the three `Check (...)` jobs show as Required and pass, and CodeQL runs on the PR.
+- [x] 3.1 Open the PR. Verify: the three `Check (...)` jobs show as Required and pass, and CodeQL runs on the PR.
 
 ## Workflow follow-up
 
