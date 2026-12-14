@@ -91,10 +91,13 @@ body {
 
 .site-nav {
   display: flex;
-  gap: 2rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 2rem;
 }
 
-.site-nav a {
+.site-nav a,
+.nav-menu summary {
   color: var(--fg);
   text-decoration: none;
   font-size: 1.0625rem;
@@ -103,7 +106,55 @@ body {
 }
 
 .site-nav a:hover,
-.site-nav a:focus-visible { border-bottom-color: var(--fg); }
+.site-nav a:focus-visible,
+.nav-menu summary:hover { border-bottom-color: var(--fg); }
+
+/* The Tabby Plugins menu: a <details> element, so it needs no JavaScript.
+   Adapted from the tabby-tomux site; see NOTICE. */
+.nav-menu { position: relative; }
+.nav-menu summary {
+  cursor: pointer;
+  list-style: none;
+}
+.nav-menu summary::-webkit-details-marker { display: none; }
+.nav-menu summary::after {
+  content: "";
+  display: inline-block;
+  width: 0.4em;
+  height: 0.4em;
+  margin-left: 0.45em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-0.2em) rotate(45deg);
+}
+.nav-menu[open] summary::after { transform: translateY(0.05em) rotate(-135deg); }
+.nav-menu ul {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 0.6rem);
+  /* Aligned to the summary's left edge: the menu is the first nav item, so
+     it can't reach past either side of the screen. */
+  left: 0;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  margin: 0;
+  padding: 0.4rem 0;
+  list-style: none;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+.nav-menu li { margin: 0; }
+.nav-menu ul a {
+  display: block;
+  padding: 0.3rem 1rem;
+  border-bottom: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.nav-menu ul a:hover,
+.nav-menu ul a:focus-visible { background: var(--hairline); }
 
 /* ---------- Content ---------- */
 
@@ -177,5 +228,5 @@ th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var
 @media (max-width: 30rem) {
   body { font-size: 1rem; }
   h1 { font-size: 1.6rem; }
-  .site-nav { gap: 1.5rem; }
+  .site-nav { column-gap: 1.5rem; }
 }
