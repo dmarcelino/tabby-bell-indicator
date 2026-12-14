@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildPage, findMissing } from './render.mjs'
+import { buildPage, buildRobots, buildSitemap, findMissing } from './render.mjs'
 
 const siteDir = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(siteDir, '..')
@@ -41,13 +41,15 @@ async function build () {
     await mkdir(outDir, { recursive: true })
     await writeFile(path.join(outDir, 'index.html'), page.html, 'utf8')
     await copyFile(path.join(siteDir, 'style.css'), path.join(outDir, 'style.css'))
+    await writeFile(path.join(outDir, 'robots.txt'), buildRobots(), 'utf8')
+    await writeFile(path.join(outDir, 'sitemap.xml'), buildSitemap(), 'utf8')
     for (const asset of page.assets) {
         const target = fromRepo(outDir, asset)
         await mkdir(path.dirname(target), { recursive: true })
         await copyFile(fromRepo(root, asset), target)
     }
 
-    const files = ['index.html', 'style.css', ...page.assets]
+    const files = ['index.html', 'style.css', 'robots.txt', 'sitemap.xml', ...page.assets]
     console.log(`Built the page for ${ref} into _site/: ${files.join(', ')}`)
 }
 
