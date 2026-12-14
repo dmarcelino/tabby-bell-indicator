@@ -130,6 +130,16 @@ describe('buildPage', () => {
         expect(page.html).toContain(`href="${REPO_URL}/blob/v1.2.3/LICENSE"`)
     })
 
+    it('has a Tabby Plugins menu in the header, linking to the other plugins’ sites', () => {
+        const doc = new JSDOM(page.html).window.document
+        const menus = [...doc.querySelectorAll('header nav.site-nav details.nav-menu')]
+        expect(menus.map((menu) => menu.querySelector('summary')?.textContent)).toEqual(['Tabby Plugins'])
+        expect([...menus[0].querySelectorAll('ul > li > a')].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+            ['tabby-tomux', 'https://tabby-tomux.dariomarcelino.com/'],
+            ['tabby-drop-n-paste', 'https://tabby-drop-n-paste.dariomarcelino.com/'],
+        ])
+    })
+
     it('contains no script', () => {
         expect(page.html).not.toMatch(/<script/i)
     })

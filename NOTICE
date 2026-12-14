@@ -5,5 +5,7 @@ This project includes material adapted from other projects:
 
 - site/style.css and the layout of site/template.html are adapted from
   dariomarcelino.com (https://github.com/dmarcelino/dariomarcelino.com),
-  static/style.css and src/templates.mjs, by Dário Marcelino, the author of
-  this project, who licenses that material here under the MIT License.
+  static/style.css and src/templates.mjs, and the header menu from tabby-tomux
+  (https://github.com/dmarcelino/tabby-tomux), site/style.css, both by
+  Dário Marcelino, the author of this project, who licenses that material
+  here under the MIT License.
