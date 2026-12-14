@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { REPO_URL, SITE_URL, buildPage, fillTemplate, findMissing, renderReadme, repoPath } from './render.mjs'
+import { JSDOM } from 'jsdom'
+import { REPO_URL, SITE_URL, SITEMAP_URL, buildPage, buildRobots, buildSitemap, fillTemplate, findMissing, renderReadme, repoPath } from './render.mjs'
 
 const template = readFileSync(new URL('./template.html', import.meta.url), 'utf8')
 
@@ -140,6 +141,38 @@ describe('buildPage', () => {
 
     it('fails without a top-level heading', () => {
         expect(() => buildPage({ readme: 'no heading', template, description: '', year: 2026 })).toThrow(/heading/)
+    })
+})
+
+describe('buildSitemap', () => {
+    const xml = buildSitemap()
+    const doc = new JSDOM(xml, { contentType: 'text/xml' }).window.document
+
+    it('is a sitemaps.org URL set that starts with the XML declaration', () => {
+        expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n')).toBe(true)
+        expect(doc.documentElement.localName).toBe('urlset')
+        expect(doc.documentElement.namespaceURI).toBe('http://www.sitemaps.org/schemas/sitemap/0.9')
+    })
+
+    it('lists the canonical URL of the page and nothing else', () => {
+        const locs = [...doc.getElementsByTagName('loc')].map((el) => el.textContent)
+        expect(locs).toEqual([SITE_URL])
+        const page = buildPage({ readme: '# t', template, description: '', year: 2026 })
+        expect(page.html).toContain(`<link rel="canonical" href="${locs[0]}">`)
+    })
+})
+
+describe('buildRobots', () => {
+    const lines = buildRobots().split('\n')
+
+    it('lets every crawler fetch everything', () => {
+        expect(lines.slice(0, 2)).toEqual(['User-agent: *', 'Disallow:'])
+        expect(lines.filter((line) => /^(dis)?allow:/i.test(line))).toEqual(['Disallow:'])
+    })
+
+    it('names the sitemap by its absolute URL on the site', () => {
+        expect(SITEMAP_URL).toBe(`${SITE_URL}sitemap.xml`)
+        expect(lines).toContain(`Sitemap: ${SITEMAP_URL}`)
     })
 })
 

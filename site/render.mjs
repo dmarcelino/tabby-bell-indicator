@@ -108,6 +108,33 @@ export function fillTemplate (template, values, { raw = [] } = {}) {
     })
 }
 
+const escapeXml = (value) => String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;')
+
+export const SITEMAP_URL = `${SITE_URL}sitemap.xml`
+
+/** The sitemap: the page's canonical URL is the site's only page. */
+export function buildSitemap () {
+    return [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        '  <url>',
+        `    <loc>${escapeXml(SITE_URL)}</loc>`,
+        '  </url>',
+        '</urlset>',
+        '',
+    ].join('\n')
+}
+
+/** robots.txt: every crawler may fetch everything, and the sitemap is named. */
+export function buildRobots () {
+    return ['User-agent: *', 'Disallow:', '', `Sitemap: ${SITEMAP_URL}`, ''].join('\n')
+}
+
 /** Returns the repo paths for which `exists(path)` is false. */
 export function findMissing (paths, exists) {
     return paths.filter((p) => !exists(p))
