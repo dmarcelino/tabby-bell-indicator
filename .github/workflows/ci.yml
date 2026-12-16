@@ -47,5 +47,8 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check package
+        run: npm run check:package
+
       - name: Build site
         run: npm run site

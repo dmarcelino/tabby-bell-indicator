@@ -78,54 +78,29 @@ jobs:
         run: npm run build
 
       - name: Pack
-        id: pack
         run: |
           set -euo pipefail
-          TARBALL="$(npm pack --json | node -e 'let s = ""; process.stdin.on("data", d => s += d).on("end", () => console.log(JSON.parse(s)[0].filename))')"
-          if [ ! -f "$TARBALL" ]; then
-            echo "::error::npm pack did not produce $TARBALL"
-            exit 1
-          fi
-          echo "Packed $TARBALL"
-          echo "tarball=$TARBALL" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/pkg"
+          npm pack --json --pack-destination "$RUNNER_TEMP/pkg" > "$RUNNER_TEMP/pack.json"
 
       - name: Check package contents
-        env:
-          TARBALL: ${{ steps.pack.outputs.tarball }}
         run: |
           set -euo pipefail
-          # File entries only; npm tarballs normally have no directory entries.
-          FILES="$(tar -tzf "$TARBALL" | grep -v '/$' || true)"
-          echo "Contents of $TARBALL:"
-          echo "$FILES"
-          status=0
-          for required in package/package.json package/dist/index.js package/LICENSE package/README.md; do
-            if ! grep -qxF "$required" <<<"$FILES"; then
-              echo "::error::$TARBALL is missing $required"
-              status=1
-            fi
-          done
-          UNEXPECTED="$(grep -vxE 'package/(package\.json|README\.md|LICENSE|dist/.+)' <<<"$FILES" || true)"
-          if [ -n "$UNEXPECTED" ]; then
-            while IFS= read -r entry; do
-              echo "::error::$TARBALL contains unexpected file $entry"
-            done <<<"$UNEXPECTED"
-            status=1
+          node scripts/check-package.mjs < "$RUNNER_TEMP/pack.json"
+          shopt -s nullglob
+          TARBALLS=("$RUNNER_TEMP"/pkg/*.tgz)
+          if [ "${#TARBALLS[@]}" -ne 1 ]; then
+            echo "::error::Expected exactly one .tgz from npm pack, found ${#TARBALLS[@]}"
+            exit 1
           fi
-          MAPS="$(grep -E '\.map$' <<<"$FILES" || true)"
-          if [ -n "$MAPS" ]; then
-            while IFS= read -r entry; do
-              echo "::error::$TARBALL contains source map $entry"
-            done <<<"$MAPS"
-            status=1
-          fi
-          exit "$status"
+          echo "Contents of ${TARBALLS[0]}:"
+          tar -tzf "${TARBALLS[0]}"
 
       - name: Upload package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package
-          path: ${{ steps.pack.outputs.tarball }}
+          path: ${{ runner.temp }}/pkg/*.tgz
           if-no-files-found: error
           retention-days: 7
 

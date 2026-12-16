@@ -6,7 +6,7 @@ How the plugin is published to npm, and how its project page at https://tabby-be
 
 Pushing a tag `vX.Y.Z` starts `.github/workflows/release.yml`. It has four jobs. Each starts after the job it depends on passed:
 
-1. **`verify`** checks that the tag equals `v` + the `version` in `package.json`, then runs typecheck, tests and build. It packs the package, checks the tarball's contents and keeps the tarball for the next job. It has no secrets.
+1. **`verify`** checks that the tag equals `v` + the `version` in `package.json`, then runs typecheck, tests and build. It packs the package, checks with `scripts/check-package.mjs` that it holds exactly `package.json`, `README.md`, `LICENSE` and `dist/index.js`, and keeps the tarball for the next job. It has no secrets.
 2. **`publish`** runs in the GitHub environment `npm`. It runs `npm publish <tarball> --provenance --access public` on the exact tarball that `verify` checked. It reads the environment secret `NPM_TOKEN` as `NODE_AUTH_TOKEN`. When that secret doesn't exist, npm uses trusted publishing instead.
 3. **`github-release`** (after `publish`) creates the GitHub Release for the tag, with generated notes. If the release already exists, it does nothing.
 4. **`pages`** (after `publish`, next to `github-release`) runs `.github/workflows/pages.yml`: it builds the project page from the tag's `README.md` and deploys it to GitHub Pages. Links on the page to repo files point to the tag. It has no npm credentials.
@@ -16,7 +16,7 @@ Three rules follow from this:
 - Never re-run `publish` after it succeeded. npm never accepts the same version twice.
 - A release that fails before `publish` leaves the page as it was.
 
-`.github/workflows/ci.yml` runs typecheck, tests, build and the page build (`npm run site`) on Linux, macOS and Windows for every pull request and every push to `main`. It never publishes or deploys.
+`.github/workflows/ci.yml` runs typecheck, tests, build, the package check (`npm run check:package`) and the page build (`npm run site`) on Linux, macOS and Windows for every pull request and every push to `main`. It never publishes or deploys.
 
 ## Project page
 
