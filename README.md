@@ -85,6 +85,8 @@ npm run build       # webpack -> dist/index.js
 npm run watch       # rebuild on change
 ```
 
+After a build, `npm run check:package` checks that the npm package would hold exactly `package.json`, `README.md`, `LICENSE` and `dist/index.js`.
+
 Manual test results in a running Tabby are recorded in [`doc/TESTING.md`](doc/TESTING.md).
 
 ## Known limitation

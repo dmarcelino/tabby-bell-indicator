@@ -9,6 +9,7 @@ Upstream: https://github.com/Eugeny/tabby. Its docs are thin, so read its source
 - Watch: `npm run watch`
 - Test: `npm test` (vitest, `src/**/*.spec.ts`)
 - Typecheck: `npm run typecheck`
+- Package check: `npm run check:package` (after a build). It fails unless `npm pack` would ship exactly `package.json`, `README.md`, `LICENSE` and `dist/index.js`.
 - Run in Tabby: link the repo into Tabby's user plugins folder as `plugins/node_modules/<package name>`. Restart Tabby after each build.
   - macOS: `~/Library/Application Support/tabby/plugins/node_modules/` (`ln -s "$PWD" …`)
   - Linux: `~/.config/tabby/plugins/node_modules/` (`ln -s "$PWD" …`)
@@ -31,5 +32,5 @@ Upstream: https://github.com/Eugeny/tabby. Its docs are thin, so read its source
 - Never claim more than is true.
 
 ## Done means
-`npm run typecheck`, `npm test` and `npm run build` pass, and the build shows no new warnings. New behaviour comes with unit tests; use fakes for Tabby services and external processes rather than a running Tabby.
+`npm run typecheck`, `npm test`, `npm run build` and `npm run check:package` pass, and the build shows no new warnings. New behaviour comes with unit tests; use fakes for Tabby services and external processes rather than a running Tabby.
 State whether you tested the change in a running Tabby. If you did, record the results in `doc/TESTING.md`. If you couldn't, say so.
