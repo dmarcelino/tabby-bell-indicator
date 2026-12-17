@@ -47,11 +47,11 @@ The page SHALL link to the source repository `https://github.com/dmarcelino/tabb
 - **THEN** the header shows a "Source" link to the GitHub repository and an "npm" link to the npm package, and the avatar links to dariomarcelino.com
 
 ### Requirement: Header has a Tabby Plugins menu
-The page's header SHALL have a Tabby Plugins menu that links to the sites of tabby-tomux, `https://tabby-tomux.dariomarcelino.com/`, and tabby-drop-n-paste, `https://tabby-drop-n-paste.dariomarcelino.com/`. The menu SHALL work without JavaScript. An open menu SHALL stay within the screen at any width from 320 CSS pixels.
+The page's header SHALL have a Tabby Plugins menu that links to the sites of tabby-tomux, `https://tabby-tomux.dariomarcelino.com/`, tabby-drop-n-paste, `https://tabby-drop-n-paste.dariomarcelino.com/`, and tabby-browser-picker, `https://tabby-browser-picker.dariomarcelino.com/`. The menu SHALL work without JavaScript. An open menu SHALL stay within the screen at any width from 320 CSS pixels.
 
 #### Scenario: Visitor opens the menu
 - **WHEN** a visitor activates "Tabby Plugins" in the header, with the mouse or the keyboard
-- **THEN** a list opens with the entries tabby-tomux and tabby-drop-n-paste, in that order, each linking to that plugin's site
+- **THEN** a list opens with the entries tabby-tomux, tabby-drop-n-paste and tabby-browser-picker, in that order, each linking to that plugin's site
 
 #### Scenario: Visitor opens the menu on a phone
 - **WHEN** a visitor on a screen 320 CSS pixels wide opens the Tabby Plugins menu

@@ -137,6 +137,7 @@ describe('buildPage', () => {
         expect([...menus[0].querySelectorAll('ul > li > a')].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
             ['tabby-tomux', 'https://tabby-tomux.dariomarcelino.com/'],
             ['tabby-drop-n-paste', 'https://tabby-drop-n-paste.dariomarcelino.com/'],
+            ['tabby-browser-picker', 'https://tabby-browser-picker.dariomarcelino.com/'],
         ])
     })
 
